@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #050404;
+    --fg-bone: #f2ede4;
+    --accent-prussian: #164e87;
+  }
+
+  html,
+  body {
+    background-color: #050404;
+    color: #f2ede4;
+    font-family: 'Jost', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+  }
+}
+
+.font-display {
+  font-family: 'Bodoni Moda', Georgia, serif;
+}
+
+/* Kinetic letter-by-letter mask reveal */
+.kinetic-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.kinetic-char {
+  display: inline-block;
+  transform: translateY(110%);
+  opacity: 0;
+  animation: kineticReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes kineticReveal {
+  to {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+/* Unroll entrance for clicked curved screen panel */
+.panel-unroll {
+  animation: panelUnroll 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center center;
+}
+
+@keyframes panelUnroll {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) rotateY(-14deg) scaleX(0.86) translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1100px) rotateY(0deg) scaleX(1) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-char,
+  .panel-unroll {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

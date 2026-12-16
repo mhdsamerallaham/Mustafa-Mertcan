@@ -1,0 +1,29 @@
+{
+  "manimInstalled": false,
+  "clips": [
+    {
+      "id": "ipo-timeline",
+      "screenIndex": 2,
+      "sceneClass": "IPOTimelineScene",
+      "title": "DOFRB Halka Arz Zaman Çizelgesi (3–5 Eylül 2025)",
+      "videoPath": "/assets/clips/IPOTimelineScene.webm",
+      "fallbackMode": "procedural-canvas"
+    },
+    {
+      "id": "ocean-aquarium",
+      "screenIndex": 4,
+      "sceneClass": "OceanAquariumScene",
+      "title": "Dünya Bir Okyanus, Türkiye Bir Akvaryum",
+      "videoPath": "/assets/clips/OceanAquariumScene.webm",
+      "fallbackMode": "procedural-canvas"
+    },
+    {
+      "id": "robot-human",
+      "screenIndex": 7,
+      "sceneClass": "RobotHumanSideBySide",
+      "title": "Robot–İnsan Yan Yana Diyagramı",
+      "videoPath": "/assets/clips/RobotHumanSideBySide.webm",
+      "fallbackMode": "procedural-canvas"
+    }
+  ]
+}

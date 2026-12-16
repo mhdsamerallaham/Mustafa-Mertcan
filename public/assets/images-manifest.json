@@ -1,0 +1,106 @@
+[
+  {
+    "id": 1,
+    "original": "images (1).jpg",
+    "file": "/assets/images/mustafa-01.webp",
+    "width": 225,
+    "height": 225,
+    "bytes": 9774
+  },
+  {
+    "id": 2,
+    "original": "images (10).jpg",
+    "file": "/assets/images/mustafa-02.webp",
+    "width": 225,
+    "height": 225,
+    "bytes": 6586
+  },
+  {
+    "id": 3,
+    "original": "images (11).jpg",
+    "file": "/assets/images/mustafa-03.webp",
+    "width": 335,
+    "height": 597,
+    "bytes": 18924
+  },
+  {
+    "id": 4,
+    "original": "images (12).jpg",
+    "file": "/assets/images/mustafa-04.webp",
+    "width": 494,
+    "height": 619,
+    "bytes": 28562
+  },
+  {
+    "id": 5,
+    "original": "images (2).jpg",
+    "file": "/assets/images/mustafa-05.webp",
+    "width": 447,
+    "height": 447,
+    "bytes": 23044
+  },
+  {
+    "id": 6,
+    "original": "images (3).jpg",
+    "file": "/assets/images/mustafa-06.webp",
+    "width": 554,
+    "height": 554,
+    "bytes": 18492
+  },
+  {
+    "id": 7,
+    "original": "images (4).jpg",
+    "file": "/assets/images/mustafa-07.webp",
+    "width": 597,
+    "height": 335,
+    "bytes": 14354
+  },
+  {
+    "id": 8,
+    "original": "images (5).jpg",
+    "file": "/assets/images/mustafa-08.webp",
+    "width": 510,
+    "height": 336,
+    "bytes": 17448
+  },
+  {
+    "id": 9,
+    "original": "images (6).jpg",
+    "file": "/assets/images/mustafa-09.webp",
+    "width": 479,
+    "height": 640,
+    "bytes": 43686
+  },
+  {
+    "id": 10,
+    "original": "images (7).jpg",
+    "file": "/assets/images/mustafa-10.webp",
+    "width": 276,
+    "height": 330,
+    "bytes": 7908
+  },
+  {
+    "id": 11,
+    "original": "images (8).jpg",
+    "file": "/assets/images/mustafa-11.webp",
+    "width": 415,
+    "height": 739,
+    "bytes": 17168
+  },
+  {
+    "id": 12,
+    "original": "images (9).jpg",
+    "file": "/assets/images/mustafa-12.webp",
+    "width": 335,
+    "height": 597,
+    "bytes": 21938
+  },
+  {
+    "id": 13,
+    "original": "images.jpg",
+    "file": "/assets/images/mustafa-13.webp",
+    "width": 300,
+    "height": 300,
+    "bytes": 9620
+  }
+]
