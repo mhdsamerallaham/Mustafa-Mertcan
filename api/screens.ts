@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless';
-import { SCREENS_DATA } from '../src/data/screens';
+import { SCREENS_DATA } from '../src/data/screens.js';
 
 export const config = { runtime: 'edge' };
 
