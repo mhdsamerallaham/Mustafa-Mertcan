@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ScreenModal } from './components/ScreenModal';
+import { Preloader } from './components/Preloader';
 import { HomePage } from './pages/HomePage';
 import { DofRoboticsPage } from './pages/DofRoboticsPage';
 import { MediaPage } from './pages/MediaPage';
@@ -72,6 +73,7 @@ function AppShell() {
   return (
     <div className="min-h-screen bg-[#050404] text-[#f2ede4]">
       <ScrollToTopOnRoute />
+      <Preloader />
       <Navbar />
       <ScreenModal />
 

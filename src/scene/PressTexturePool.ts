@@ -1,72 +1,25 @@
 import * as THREE from 'three';
 
 /**
- * All 46 curated Mustafa Mertcan photos copied from the user's archive.
- * Distributed across the tunnel with maximal spatial separation so repeated
- * photos on desktop (72 screens / 46 photos) are always far apart vertically
- * and on opposite sides of the cylinder. Mobile (40 screens) has ZERO repeats!
+ * All 46 optimized Mustafa Mertcan photos (~0.95 MB total across all 46 JPEGs).
+ * Loaded in staggered micro-batches so initial startup never freezes the main thread.
  */
-export const TUNNEL_PHOTO_ARCHIVE: readonly string[] = [
-  '/assets/tunnel-photos/photo-01.png',
-  '/assets/tunnel-photos/photo-02.png',
-  '/assets/tunnel-photos/photo-03.png',
-  '/assets/tunnel-photos/photo-04.png',
-  '/assets/tunnel-photos/photo-05.png',
-  '/assets/tunnel-photos/photo-06.png',
-  '/assets/tunnel-photos/photo-07.png',
-  '/assets/tunnel-photos/photo-08.png',
-  '/assets/tunnel-photos/photo-09.png',
-  '/assets/tunnel-photos/photo-10.png',
-  '/assets/tunnel-photos/photo-11.png',
-  '/assets/tunnel-photos/photo-12.png',
-  '/assets/tunnel-photos/photo-13.png',
-  '/assets/tunnel-photos/photo-14.png',
-  '/assets/tunnel-photos/photo-15.png',
-  '/assets/tunnel-photos/photo-16.png',
-  '/assets/tunnel-photos/photo-17.png',
-  '/assets/tunnel-photos/photo-18.png',
-  '/assets/tunnel-photos/photo-19.png',
-  '/assets/tunnel-photos/photo-20.png',
-  '/assets/tunnel-photos/photo-21.png',
-  '/assets/tunnel-photos/photo-22.png',
-  '/assets/tunnel-photos/photo-23.png',
-  '/assets/tunnel-photos/photo-24.png',
-  '/assets/tunnel-photos/photo-25.png',
-  '/assets/tunnel-photos/photo-26.png',
-  '/assets/tunnel-photos/photo-27.png',
-  '/assets/tunnel-photos/photo-28.png',
-  '/assets/tunnel-photos/photo-29.png',
-  '/assets/tunnel-photos/photo-30.png',
-  '/assets/tunnel-photos/photo-31.png',
-  '/assets/tunnel-photos/photo-32.png',
-  '/assets/tunnel-photos/photo-33.png',
-  '/assets/tunnel-photos/photo-34.jpg',
-  '/assets/tunnel-photos/photo-35.jpg',
-  '/assets/tunnel-photos/photo-36.jpg',
-  '/assets/tunnel-photos/photo-37.jpg',
-  '/assets/tunnel-photos/photo-38.jpg',
-  '/assets/tunnel-photos/photo-39.jpg',
-  '/assets/tunnel-photos/photo-40.jpg',
-  '/assets/tunnel-photos/photo-41.jpg',
-  '/assets/tunnel-photos/photo-42.jpg',
-  '/assets/tunnel-photos/photo-43.jpg',
-  '/assets/tunnel-photos/photo-44.jpg',
-  '/assets/tunnel-photos/photo-45.jpg',
-  '/assets/tunnel-photos/photo-46.jpg',
-];
+export const TUNNEL_PHOTO_ARCHIVE: readonly string[] = Array.from(
+  { length: 46 },
+  (_, i) => `/assets/tunnel-photos/photo-${String(i + 1).padStart(2, '0')}.jpg`
+);
 
-/**
- * Renders each photo cleanly once on load into a crisp 16:9 CanvasTexture with
- * a sleek dark-glass monitor bezel (zero per-frame GPU texture uploads -> 60fps on mobile!).
- */
 class FramedPhotoTexture {
   public texture: THREE.CanvasTexture;
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
+  private src: string;
   private w: number;
   private h: number;
+  private started = false;
 
   constructor(src: string, lowRes: boolean) {
+    this.src = src;
     this.w = lowRes ? 224 : 320;
     this.h = lowRes ? 126 : 180;
 
@@ -84,20 +37,29 @@ class FramedPhotoTexture {
     this.texture.generateMipmaps = false;
 
     this.drawPlaceholder();
+  }
+
+  public startLoad(onComplete?: () => void) {
+    if (this.started) return;
+    this.started = true;
 
     const image = new Image();
     image.decoding = 'async';
     image.onload = () => {
       this.drawLoadedImage(image);
+      onComplete?.();
     };
-    image.src = src;
+    image.onerror = () => {
+      onComplete?.();
+    };
+    image.src = this.src;
   }
 
   private drawPlaceholder() {
     const { ctx, w, h } = this;
     ctx.fillStyle = '#05080f';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(125, 211, 255, 0.22)';
+    ctx.strokeStyle = 'rgba(125, 211, 255, 0.2)';
     ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, w - 2, h - 2);
     this.texture.needsUpdate = true;
@@ -121,12 +83,10 @@ class FramedPhotoTexture {
       drawH = w / imgRatio;
     }
 
-    // Center-crop cleanly while keeping faces/titles framed nicely
     const dx = -(drawW - w) * 0.5;
     const dy = -(drawH - h) * 0.35;
     ctx.drawImage(img, dx, dy, drawW, drawH);
 
-    // Sleek glowing glass monitor bezel
     ctx.strokeStyle = 'rgba(125, 211, 255, 0.42)';
     ctx.lineWidth = 3;
     ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
@@ -141,23 +101,50 @@ class FramedPhotoTexture {
 
 export class PressTexturePool {
   private photoItems: FramedPhotoTexture[];
+  private rafHandle = 0;
+  private disposed = false;
 
   constructor(lowRes = false) {
     this.photoItems = TUNNEL_PHOTO_ARCHIVE.map(
       (src) => new FramedPhotoTexture(src, lowRes)
     );
+    this.scheduleStaggeredLoads();
+  }
+
+  private scheduleStaggeredLoads() {
+    let cursor = 0;
+    let loadedCount = 0;
+    let readyDispatched = false;
+    const batchSize = 6;
+    const readyThreshold = 18;
+
+    const onOneLoaded = () => {
+      loadedCount++;
+      if (!readyDispatched && loadedCount >= readyThreshold && typeof window !== 'undefined') {
+        readyDispatched = true;
+        window.dispatchEvent(new CustomEvent('mm:photos-ready'));
+      }
+    };
+
+    const loadNextBatch = () => {
+      if (this.disposed) return;
+      const end = Math.min(this.photoItems.length, cursor + batchSize);
+      for (let i = cursor; i < end; i++) {
+        this.photoItems[i].startLoad(onOneLoaded);
+      }
+      cursor = end;
+      if (cursor < this.photoItems.length) {
+        this.rafHandle = requestAnimationFrame(loadNextBatch);
+      }
+    };
+
+    loadNextBatch();
   }
 
   public getPhotoCount(): number {
     return this.photoItems.length;
   }
 
-  /**
-   * Assigns photos across rings & columns with maximal spatial separation:
-   * - First 46 slots are 100% unique (all 40 mobile screens are completely unique!).
-   * - Slots 46..71 on desktop wrap with an opposite-side angular shift (+6)
-   *   so any repeated photo is 3-4 rings away and on the opposite side of the tunnel.
-   */
   public getTextureForRingSlot(ringIndex: number, slotInRing: number, ringOffset: number): THREE.CanvasTexture {
     const total = this.photoItems.length;
     const linearSlot = ringOffset + slotInRing;
@@ -173,6 +160,8 @@ export class PressTexturePool {
   }
 
   public dispose() {
+    this.disposed = true;
+    if (this.rafHandle) cancelAnimationFrame(this.rafHandle);
     this.photoItems.forEach((item) => item.dispose());
   }
 }

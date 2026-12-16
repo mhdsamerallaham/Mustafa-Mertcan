@@ -6,6 +6,7 @@ interface SelectionBoxProps {
   containerWidth: number;
   containerHeight: number;
   showGuides: boolean;
+  isMobile: boolean;
 }
 
 const HANDLE_SIZE = 6;
@@ -21,20 +22,22 @@ export function SelectionBox({
   containerWidth,
   containerHeight,
   showGuides,
+  isMobile,
 }: SelectionBoxProps) {
   const { x, y, width, height, wireframeAlpha, selectionAlpha, guideAlpha } = block;
   const dimLabel = `${Math.round(width)} × ${Math.round(height)}`;
-  const pillW = Math.max(58, dimLabel.length * 6.4 + 12);
-  const pillH = 18;
-  const pillX = Math.max(2, Math.min(containerWidth - pillW - 2, x));
+  const handleSize = isMobile ? 5 : HANDLE_SIZE;
+  const pillW = Math.max(isMobile ? 52 : 58, dimLabel.length * (isMobile ? 5.8 : 6.4) + 10);
+  const pillH = isMobile ? 16 : 18;
+  const pillX = Math.max(4, Math.min(containerWidth - pillW - 4, x));
   const pillY = y > 22 ? y - pillH - 4 : y + 4;
-  const halfH = HANDLE_SIZE / 2;
+  const halfH = handleSize / 2;
 
   return (
     <g>
-      {/* Thin blue horizontal & vertical alignment guide lines */}
+      {/* Thin blue alignment guide lines (horizontal-only on mobile for clean framing) */}
       {showGuides && guideAlpha > 0.01 && (
-        <g opacity={guideAlpha}>
+        <g opacity={isMobile ? guideAlpha * 0.72 : guideAlpha}>
           <line
             x1={0}
             y1={y}
@@ -53,24 +56,28 @@ export function SelectionBox({
             strokeWidth={1}
             strokeDasharray="3 3"
           />
-          <line
-            x1={x}
-            y1={0}
-            x2={x}
-            y2={containerHeight}
-            stroke={AGENT_BUILD_CONFIG.guideColor}
-            strokeWidth={1}
-            strokeDasharray="3 3"
-          />
-          <line
-            x1={x + width}
-            y1={0}
-            x2={x + width}
-            y2={containerHeight}
-            stroke={AGENT_BUILD_CONFIG.guideColor}
-            strokeWidth={1}
-            strokeDasharray="3 3"
-          />
+          {!isMobile && (
+            <>
+              <line
+                x1={x}
+                y1={0}
+                x2={x}
+                y2={containerHeight}
+                stroke={AGENT_BUILD_CONFIG.guideColor}
+                strokeWidth={1}
+                strokeDasharray="3 3"
+              />
+              <line
+                x1={x + width}
+                y1={0}
+                x2={x + width}
+                y2={containerHeight}
+                stroke={AGENT_BUILD_CONFIG.guideColor}
+                strokeWidth={1}
+                strokeDasharray="3 3"
+              />
+            </>
+          )}
         </g>
       )}
 
@@ -107,38 +114,38 @@ export function SelectionBox({
           <rect
             x={x - halfH}
             y={y - halfH}
-            width={HANDLE_SIZE}
-            height={HANDLE_SIZE}
+            width={handleSize}
+            height={handleSize}
             fill="#ffffff"
             stroke={AGENT_BUILD_CONFIG.selectionColor}
-            strokeWidth={1.25}
+            strokeWidth={1.15}
           />
           <rect
             x={x + width - halfH}
             y={y - halfH}
-            width={HANDLE_SIZE}
-            height={HANDLE_SIZE}
+            width={handleSize}
+            height={handleSize}
             fill="#ffffff"
             stroke={AGENT_BUILD_CONFIG.selectionColor}
-            strokeWidth={1.25}
+            strokeWidth={1.15}
           />
           <rect
             x={x - halfH}
             y={y + height - halfH}
-            width={HANDLE_SIZE}
-            height={HANDLE_SIZE}
+            width={handleSize}
+            height={handleSize}
             fill="#ffffff"
             stroke={AGENT_BUILD_CONFIG.selectionColor}
-            strokeWidth={1.25}
+            strokeWidth={1.15}
           />
           <rect
             x={x + width - halfH}
             y={y + height - halfH}
-            width={HANDLE_SIZE}
-            height={HANDLE_SIZE}
+            width={handleSize}
+            height={handleSize}
             fill="#ffffff"
             stroke={AGENT_BUILD_CONFIG.selectionColor}
-            strokeWidth={1.25}
+            strokeWidth={1.15}
           />
 
           {/* Dimension label pill (e.g., "720 × 48") */}
@@ -152,10 +159,10 @@ export function SelectionBox({
           />
           <text
             x={pillX + pillW / 2}
-            y={pillY + 12.5}
+            y={pillY + (isMobile ? 11 : 12.5)}
             textAnchor="middle"
             fill="#ffffff"
-            fontSize={10}
+            fontSize={isMobile ? 9 : 10}
             fontWeight={600}
             fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
           >

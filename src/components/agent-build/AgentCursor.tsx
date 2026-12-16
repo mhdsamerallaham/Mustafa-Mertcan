@@ -15,7 +15,11 @@ export function AgentCursor({ cursor }: AgentCursorProps) {
   const useIBeam = agent.cursor === 'ibeam' || isTyping;
 
   return (
-    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)})`} opacity={opacity}>
+    <g
+      transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)})`}
+      opacity={opacity}
+      style={{ filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.68))' }}
+    >
       {useIBeam ? (
         /* Crisp I-Beam text-editing cursor */
         <g>

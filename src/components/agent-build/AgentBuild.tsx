@@ -58,6 +58,7 @@ export function AgentBuild({ id, enabled = true, children }: AgentBuildProps) {
               containerWidth={frame.containerWidth}
               containerHeight={frame.containerHeight}
               showGuides={frame.showGuides}
+              isMobile={frame.isMobile}
             />
           ))}
 

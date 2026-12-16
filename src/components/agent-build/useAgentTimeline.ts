@@ -48,6 +48,7 @@ export interface AgentTimelineFrame {
   blocks: BlockRenderState[];
   cursors: AgentCursorState[];
   showGuides: boolean;
+  isMobile: boolean;
   active: boolean;
 }
 
@@ -125,6 +126,7 @@ export function useAgentTimeline(
     blocks: [],
     cursors: [],
     showGuides: false,
+    isMobile: false,
     active: false,
   });
 
@@ -158,6 +160,7 @@ export function useAgentTimeline(
               blocks: [],
               cursors: [],
               showGuides: false,
+              isMobile: false,
               active: false,
             }
           : prev
@@ -282,8 +285,12 @@ export function useAgentTimeline(
 
       const cRect = container.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      // Balanced medium scroll scrub speed (neither too fast nor too slow)
-      const travelDistance = Math.max(vh * 0.85, Math.min(vh * 1.2, cRect.height * 0.78 + vh * 0.36));
+      const isMobile = window.innerWidth < 768;
+
+      // Balanced medium scroll scrub speed (tuned separately for thumb-scroll on mobile)
+      const travelDistance = isMobile
+        ? Math.max(vh * 0.72, Math.min(vh * 1.05, cRect.height * 0.68 + vh * 0.28))
+        : Math.max(vh * 0.85, Math.min(vh * 1.2, cRect.height * 0.78 + vh * 0.36));
       let rawProgress = clamp01((vh * 0.94 - cRect.top) / travelDistance);
 
       // Ensure the final section near page bottom can always finish cleanly to 1.0
@@ -300,7 +307,6 @@ export function useAgentTimeline(
       smoothedProgressRef.current += (rawProgress - smoothedProgressRef.current) * lerpAlpha;
       const p = smoothedProgressRef.current;
 
-      const isMobile = window.innerWidth < 768;
       const maxAgents = isLowEnd
         ? 0
         : isMobile
@@ -327,10 +333,9 @@ export function useAgentTimeline(
           smoothstep(0.0, 0.14, localP) * (1 - smoothstep(0.45, 0.68, localP));
         const selectionAlpha =
           smoothstep(0.18, 0.34, localP) * (1 - smoothstep(0.72, 0.96, localP));
-        const guideAlpha =
-          !isMobile && !isLowEnd
-            ? smoothstep(0.22, 0.36, localP) * (1 - smoothstep(0.56, 0.74, localP))
-            : 0;
+        const guideAlpha = !isLowEnd
+          ? smoothstep(0.22, 0.36, localP) * (1 - smoothstep(0.56, 0.74, localP))
+          : 0;
         const contentReveal = smoothstep(0.42, 0.94, localP);
 
         // Apply GPU-only styles directly to DOM block (zero layout shift / CLS = 0)
@@ -413,8 +418,8 @@ export function useAgentTimeline(
             pos.x = target.x + 12 + typeFrac * Math.min(target.width - 24, 240);
           }
 
-          // Glide smoothly off to the right edge as the section finishes!
-          let finalX = pos.x;
+          // Keep mobile cursor smoothly inside the phone viewport before exit glide
+          let finalX = isMobile ? Math.max(12, Math.min(cw - 18, pos.x)) : pos.x;
           let finalY = pos.y;
           if (exitT > 0.001) {
             const exitPos = cubicBezier(
@@ -454,7 +459,8 @@ export function useAgentTimeline(
           containerHeight: ch,
           blocks: renderBlocks,
           cursors,
-          showGuides: !isMobile && !isLowEnd,
+          showGuides: !isLowEnd,
+          isMobile,
           active: isBuildingNow && !isLowEnd,
         });
       }
