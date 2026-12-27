@@ -27,9 +27,7 @@ export function DofRoboticsPage() {
       <SectionBridge />
 
       {/* Live TradingView BIST:DOFRB Terminal & Verified IPO / KAP Strip */}
-      <div style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 720px' }}>
-        <DofStockSection />
-      </div>
+      <DofStockSection />
 
       <SectionBridge />
 

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BarChart3, CandlestickChart } from 'lucide-react';
+import { ArrowUpRight, BarChart3, CandlestickChart, Gauge } from 'lucide-react';
 import { Magnetic } from './MotionPrimitives';
 
 type ChartMode = 'overview' | 'advanced';
+type MobileTab = 'overview' | 'advanced' | 'technicals';
 
 /**
- * Official TradingView Live Widget Embed (Symbol Overview or Advanced Chart) for BIST:DOFRB.
- * Cleans up container on mode switch so React StrictMode never duplicates iframes.
+ * Official TradingView Live Widget Embed for BIST:DOFRB.
+ * Uses explicit pixel height (required by TradingView mobile iframes so they never collapse).
  */
-function TradingViewChart({ mode }: { mode: ChartMode }) {
+function TradingViewChart({ mode, height = 400 }: { mode: ChartMode; height?: number }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -17,7 +18,9 @@ function TradingViewChart({ mode }: { mode: ChartMode }) {
     el.innerHTML = '';
 
     const widgetHost = document.createElement('div');
-    widgetHost.className = 'tradingview-widget-container__widget h-full w-full';
+    widgetHost.className = 'tradingview-widget-container__widget';
+    widgetHost.style.width = '100%';
+    widgetHost.style.height = `${height}px`;
     el.appendChild(widgetHost);
 
     const script = document.createElement('script');
@@ -28,13 +31,13 @@ function TradingViewChart({ mode }: { mode: ChartMode }) {
       script.src =
         'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js';
       script.innerHTML = JSON.stringify({
-        symbols: [['DOF Robotik Sanayi A.Ş.', 'BIST:DOFRB|1M']],
+        symbols: [['DOF Robotik', 'BIST:DOFRB|1M']],
         chartOnly: false,
         width: '100%',
-        height: '100%',
+        height,
         locale: 'tr',
         colorTheme: 'dark',
-        autosize: true,
+        autosize: false,
         showVolume: true,
         showMA: false,
         hideDateRanges: false,
@@ -61,7 +64,9 @@ function TradingViewChart({ mode }: { mode: ChartMode }) {
       script.src =
         'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
       script.innerHTML = JSON.stringify({
-        autosize: true,
+        width: '100%',
+        height,
+        autosize: false,
         symbol: 'BIST:DOFRB',
         interval: 'D',
         timezone: 'Europe/Istanbul',
@@ -84,12 +89,13 @@ function TradingViewChart({ mode }: { mode: ChartMode }) {
     return () => {
       el.innerHTML = '';
     };
-  }, [mode]);
+  }, [mode, height]);
 
   return (
     <div
       ref={containerRef}
-      className="tradingview-widget-container h-[330px] w-full sm:h-[440px]"
+      style={{ height: `${height}px` }}
+      className="tradingview-widget-container w-full overflow-hidden"
     />
   );
 }
@@ -97,7 +103,7 @@ function TradingViewChart({ mode }: { mode: ChartMode }) {
 /**
  * Official TradingView Live Technical Analysis Gauge for BIST:DOFRB.
  */
-function TradingViewTechnicals() {
+function TradingViewTechnicals({ height = 400 }: { height?: number }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -106,7 +112,9 @@ function TradingViewTechnicals() {
     el.innerHTML = '';
 
     const widgetHost = document.createElement('div');
-    widgetHost.className = 'tradingview-widget-container__widget h-full w-full';
+    widgetHost.className = 'tradingview-widget-container__widget';
+    widgetHost.style.width = '100%';
+    widgetHost.style.height = `${height}px`;
     el.appendChild(widgetHost);
 
     const script = document.createElement('script');
@@ -117,8 +125,8 @@ function TradingViewTechnicals() {
     script.innerHTML = JSON.stringify({
       interval: '1D',
       width: '100%',
+      height,
       isTransparent: true,
-      height: '100%',
       symbol: 'BIST:DOFRB',
       showIntervalTabs: true,
       displayMode: 'single',
@@ -131,12 +139,13 @@ function TradingViewTechnicals() {
     return () => {
       el.innerHTML = '';
     };
-  }, []);
+  }, [height]);
 
   return (
     <div
       ref={containerRef}
-      className="tradingview-widget-container h-[330px] w-full sm:h-[440px]"
+      style={{ height: `${height}px` }}
+      className="tradingview-widget-container w-full overflow-hidden"
     />
   );
 }
@@ -165,54 +174,75 @@ const IPO_FACTS = [
 ] as const;
 
 export function DofStockSection() {
-  const [chartMode, setChartMode] = useState<ChartMode>('overview');
-  const [widgetsVisible, setWidgetsVisible] = useState(false);
+  const [desktopMode, setDesktopMode] = useState<ChartMode>('overview');
+  const [mobileTab, setMobileTab] = useState<MobileTab>('overview');
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [widgetsReady, setWidgetsReady] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
 
-  // Lazy-mount TradingView scripts only when user scrolls near this section (prevents route-click INP spikes)
   useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // Lazy-mount TradingView widgets cleanly when approaching viewport (with 1.2s fallback so mobile never stalls)
+  useEffect(() => {
+    if (widgetsReady) return;
     const el = sectionRef.current;
-    if (!el || widgetsVisible) return;
+    const timer = window.setTimeout(() => setWidgetsReady(true), 1200);
+
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setWidgetsReady(true);
+      return () => window.clearTimeout(timer);
+    }
+
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setWidgetsVisible(true);
+          setWidgetsReady(true);
           io.disconnect();
         }
       },
-      { rootMargin: '260px 0px' },
+      { rootMargin: '500px 0px' },
     );
     io.observe(el);
-    return () => io.disconnect();
-  }, [widgetsVisible]);
+
+    return () => {
+      window.clearTimeout(timer);
+      io.disconnect();
+    };
+  }, [widgetsReady]);
 
   return (
     <section
       ref={sectionRef}
-      className="surface-cobalt relative overflow-hidden border-b border-white/[0.08] py-16 sm:py-24"
+      className="surface-cobalt relative overflow-hidden border-b border-white/[0.08] py-14 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
         {/* Header Row */}
-        <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div className="mb-7 flex flex-col justify-between gap-4 lg:mb-8 lg:flex-row lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#7ca6ff]">
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#7ca6ff] sm:text-[10.5px] sm:tracking-[0.22em]">
               <span className="h-2 w-2 rounded-full bg-[#38bdf8] shadow-[0_0_10px_#38bdf8]" />
               <span>Borsa İstanbul Yıldız Pazar · Canlı Veri</span>
             </div>
-            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.02em] text-[#ebf3ff] sm:text-4xl">
+            <h2 className="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-[#ebf3ff] sm:text-4xl">
               <span className="font-mono text-[#7ca6ff]">DOFRB</span> Canlı Piyasa &amp; Halka Arz
             </h2>
           </div>
 
           {/* External Official Links */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Magnetic strength={0.2}>
               <a
                 href="https://tr.tradingview.com/symbols/BIST-DOFRB/"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="CANLI"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#60a5fa]/45 bg-[#0a2159] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#ebf3ff] transition hover:bg-[#1945b8] hover:text-white active:scale-95"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#60a5fa]/45 bg-[#0a2159] px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#ebf3ff] transition hover:bg-[#1945b8] hover:text-white active:scale-95 sm:px-4 sm:text-[11px]"
               >
                 TradingView
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -222,7 +252,7 @@ export function DofStockSection() {
               href="https://tr.tradingview.com/symbols/BIST-DOFRB/technicals/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#040e28]/85 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#b4ccff] transition hover:border-[#60a5fa]/50 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#040e28]/85 px-3.5 py-2 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#b4ccff] transition hover:border-[#60a5fa]/50 hover:text-white sm:px-4 sm:text-[11px]"
             >
               Teknik Analiz
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -231,7 +261,7 @@ export function DofStockSection() {
               href="https://kap.org.tr/en/api/file/download/4028328d998eebe80199ecec2a91069f"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#040e28]/85 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#b4ccff] transition hover:border-[#60a5fa]/50 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#040e28]/85 px-3.5 py-2 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#b4ccff] transition hover:border-[#60a5fa]/50 hover:text-white sm:px-4 sm:text-[11px]"
             >
               KAP (7 Kasım 2025)
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -240,24 +270,65 @@ export function DofStockSection() {
         </div>
 
         {/* ================================================================= */}
-        {/* LIVE TRADINGVIEW TERMINAL (Chart + Live Technical Analysis Dial)  */}
+        {/* LIVE TRADINGVIEW TERMINAL                                         */}
+        {/* Mobile: 3-Tab Single Active Widget | Desktop: Side-by-Side        */}
         {/* ================================================================= */}
-        <div className="overflow-hidden rounded-[26px] border border-[#60a5fa]/25 bg-[#030a1e] shadow-[0_28px_72px_rgba(1,5,18,0.88)]">
+        <div className="overflow-hidden rounded-[22px] border border-[#60a5fa]/25 bg-[#030a1e] shadow-[0_28px_72px_rgba(1,5,18,0.88)] sm:rounded-[26px]">
           {/* Terminal Top Control Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#05102b]/90 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] text-[#dbeafe]">
+          <div className="flex flex-col gap-3 border-b border-white/[0.08] bg-[#05102b]/90 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.12em] text-[#dbeafe]">
               <span className="font-bold text-white">BIST:DOFRB</span>
               <span className="text-white/25">|</span>
-              <span className="text-[#8ba2c7]">DOF Robotik Sanayi A.Ş.</span>
+              <span className="truncate text-[#8ba2c7]">DOF Robotik Sanayi A.Ş.</span>
             </div>
 
-            {/* Chart Mode Switcher */}
-            <div className="inline-flex rounded-full border border-white/[0.1] bg-[#020818] p-1">
+            {/* Mobile 3-Tab Switcher (< lg) */}
+            <div className="grid grid-cols-3 rounded-full border border-white/[0.1] bg-[#020818] p-1 lg:hidden">
               <button
                 type="button"
-                onClick={() => setChartMode('overview')}
+                onClick={() => setMobileTab('overview')}
+                className={`inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[10.5px] font-medium transition ${
+                  mobileTab === 'overview'
+                    ? 'bg-[#1945b8] text-white'
+                    : 'text-[#8ba2c7] hover:text-white'
+                }`}
+              >
+                <BarChart3 className="h-3 w-3" />
+                Özet
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileTab('advanced')}
+                className={`inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[10.5px] font-medium transition ${
+                  mobileTab === 'advanced'
+                    ? 'bg-[#1945b8] text-white'
+                    : 'text-[#8ba2c7] hover:text-white'
+                }`}
+              >
+                <CandlestickChart className="h-3 w-3" />
+                Mum
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileTab('technicals')}
+                className={`inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[10.5px] font-medium transition ${
+                  mobileTab === 'technicals'
+                    ? 'bg-[#1945b8] text-white'
+                    : 'text-[#8ba2c7] hover:text-white'
+                }`}
+              >
+                <Gauge className="h-3 w-3" />
+                Teknik
+              </button>
+            </div>
+
+            {/* Desktop 2-Mode Switcher (lg+) */}
+            <div className="hidden rounded-full border border-white/[0.1] bg-[#020818] p-1 lg:inline-flex">
+              <button
+                type="button"
+                onClick={() => setDesktopMode('overview')}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-medium transition ${
-                  chartMode === 'overview'
+                  desktopMode === 'overview'
                     ? 'bg-[#1945b8] text-white shadow-[0_0_14px_rgba(37,99,235,0.5)]'
                     : 'text-[#8ba2c7] hover:text-white'
                 }`}
@@ -267,9 +338,9 @@ export function DofStockSection() {
               </button>
               <button
                 type="button"
-                onClick={() => setChartMode('advanced')}
+                onClick={() => setDesktopMode('advanced')}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-medium transition ${
-                  chartMode === 'advanced'
+                  desktopMode === 'advanced'
                     ? 'bg-[#1945b8] text-white shadow-[0_0_14px_rgba(37,99,235,0.5)]'
                     : 'text-[#8ba2c7] hover:text-white'
                 }`}
@@ -280,27 +351,29 @@ export function DofStockSection() {
             </div>
           </div>
 
-          {/* 2-Column Live TradingView Widgets (lazy-mounted on scroll near viewport) */}
-          <div className="grid divide-y divide-white/[0.08] lg:grid-cols-[1.65fr_0.85fr] lg:divide-x lg:divide-y-0">
-            <div className="min-w-0 bg-[#030a1e]">
-              {widgetsVisible ? (
-                <TradingViewChart mode={chartMode} />
+          {/* Widget Body: Single Crisp Full-Width Widget on Mobile, 2-Column on Desktop */}
+          {!widgetsReady ? (
+            <div className="flex h-[360px] items-center justify-center font-mono text-xs uppercase tracking-[0.2em] text-[#7ca6ff]/65 lg:h-[430px]">
+              BIST:DOFRB Canlı Veri Yükleniyor...
+            </div>
+          ) : isDesktop ? (
+            <div className="grid divide-x divide-white/[0.08] lg:grid-cols-[1.65fr_0.85fr]">
+              <div className="min-w-0 bg-[#030a1e]">
+                <TradingViewChart mode={desktopMode} height={430} />
+              </div>
+              <div className="min-w-0 bg-[#030a1e] p-3">
+                <TradingViewTechnicals height={406} />
+              </div>
+            </div>
+          ) : (
+            <div className="min-w-0 bg-[#030a1e] p-1">
+              {mobileTab === 'technicals' ? (
+                <TradingViewTechnicals height={380} />
               ) : (
-                <div className="flex h-[330px] items-center justify-center font-mono text-xs uppercase tracking-[0.2em] text-[#7ca6ff]/60 sm:h-[440px]">
-                  BIST:DOFRB Yükleniyor...
-                </div>
+                <TradingViewChart mode={mobileTab} height={360} />
               )}
             </div>
-            <div className="min-w-0 bg-[#030a1e] p-2 sm:p-3">
-              {widgetsVisible ? (
-                <TradingViewTechnicals />
-              ) : (
-                <div className="flex h-[330px] items-center justify-center font-mono text-xs uppercase tracking-[0.2em] text-[#7ca6ff]/60 sm:h-[440px]">
-                  Teknik Analiz...
-                </div>
-              )}
-            </div>
-          </div>
+          )}
         </div>
 
         {/* ================================================================= */}
@@ -308,10 +381,7 @@ export function DofStockSection() {
         {/* ================================================================= */}
         <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-5 border-y border-white/[0.08] py-5 sm:gap-0 sm:divide-x sm:divide-white/[0.08] sm:py-0 lg:grid-cols-4">
           {IPO_FACTS.map((item) => (
-            <div
-              key={item.k}
-              className="sm:px-6 sm:py-5 first:sm:pl-0 last:lg:pr-0"
-            >
+            <div key={item.k} className="sm:px-6 sm:py-5 first:sm:pl-0 last:lg:pr-0">
               <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#7ca6ff] sm:text-[10px] sm:tracking-[0.2em]">
                 {item.k}
               </p>
