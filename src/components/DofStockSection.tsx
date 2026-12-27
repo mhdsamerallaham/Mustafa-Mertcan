@@ -166,9 +166,31 @@ const IPO_FACTS = [
 
 export function DofStockSection() {
   const [chartMode, setChartMode] = useState<ChartMode>('overview');
+  const [widgetsVisible, setWidgetsVisible] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  // Lazy-mount TradingView scripts only when user scrolls near this section (prevents route-click INP spikes)
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || widgetsVisible) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setWidgetsVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '260px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [widgetsVisible]);
 
   return (
-    <section className="surface-cobalt relative overflow-hidden border-b border-white/[0.08] py-16 sm:py-24">
+    <section
+      ref={sectionRef}
+      className="surface-cobalt relative overflow-hidden border-b border-white/[0.08] py-16 sm:py-24"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
         {/* Header Row */}
         <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
@@ -258,13 +280,25 @@ export function DofStockSection() {
             </div>
           </div>
 
-          {/* 2-Column Live TradingView Widgets */}
+          {/* 2-Column Live TradingView Widgets (lazy-mounted on scroll near viewport) */}
           <div className="grid divide-y divide-white/[0.08] lg:grid-cols-[1.65fr_0.85fr] lg:divide-x lg:divide-y-0">
             <div className="min-w-0 bg-[#030a1e]">
-              <TradingViewChart mode={chartMode} />
+              {widgetsVisible ? (
+                <TradingViewChart mode={chartMode} />
+              ) : (
+                <div className="flex h-[330px] items-center justify-center font-mono text-xs uppercase tracking-[0.2em] text-[#7ca6ff]/60 sm:h-[440px]">
+                  BIST:DOFRB Yükleniyor...
+                </div>
+              )}
             </div>
             <div className="min-w-0 bg-[#030a1e] p-2 sm:p-3">
-              <TradingViewTechnicals />
+              {widgetsVisible ? (
+                <TradingViewTechnicals />
+              ) : (
+                <div className="flex h-[330px] items-center justify-center font-mono text-xs uppercase tracking-[0.2em] text-[#7ca6ff]/60 sm:h-[440px]">
+                  Teknik Analiz...
+                </div>
+              )}
             </div>
           </div>
         </div>

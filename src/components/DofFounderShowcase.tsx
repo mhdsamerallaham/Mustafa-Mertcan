@@ -108,7 +108,7 @@ export function DofFounderShowcase() {
 
               {/* Mobile Portrait Cutout (cleanly scaled right without overlapping text) */}
               <img
-                src="/assets/mustafa-founder-cutout.png?v=3"
+                src="/assets/mustafa-founder-cutout.png?v=4"
                 alt="Mustafa Mertcan — DOF Robotics Kurucusu"
                 loading="lazy"
                 className="pointer-events-none absolute -right-8 bottom-0 z-10 h-[250px] w-auto object-contain opacity-95 drop-shadow-[0_14px_30px_rgba(2,8,24,0.75)] sm:right-0 sm:h-[360px] lg:hidden"
@@ -159,7 +159,7 @@ export function DofFounderShowcase() {
                     </p>
                   </div>
                   <img
-                    src="/assets/mustafa-founder-cutout.png?v=3"
+                    src="/assets/mustafa-founder-cutout.png?v=4"
                     alt="Mustafa Mertcan"
                     loading="lazy"
                     className="h-10 w-10 rounded-full border border-[#2563eb]/30 bg-[#061847] object-cover object-top"
@@ -173,7 +173,7 @@ export function DofFounderShowcase() {
           {/* CENTER STRADDLING NEON RIM-LIT PORTRAIT CUTOUT (Desktop lg+)    */}
           {/* =============================================================== */}
           <img
-            src="/assets/mustafa-founder-cutout.png?v=3"
+            src="/assets/mustafa-founder-cutout.png?v=4"
             alt="Mustafa Mertcan — DOF Robotics Kurucusu ve Yönetim Kurulu Başkanı"
             loading="lazy"
             className="pointer-events-none absolute bottom-0 left-[46%] z-20 hidden h-[525px] w-auto -translate-x-1/2 object-contain drop-shadow-[0_24px_45px_rgba(2,8,24,0.65)] lg:block"

@@ -13,22 +13,31 @@ export function DofRoboticsPage() {
       <SectionBridge />
 
       {/* Adapted DOF Robotics "Biz Kimiz" (about-us) Hero & Mission/Vision/Values */}
-      <DofAboutHeroSection />
+      <div style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 760px' }}>
+        <DofAboutHeroSection />
+      </div>
 
       <SectionBridge />
 
       {/* Split-Contrast Editorial Founder Showcase ("Yerli Mühendislikten Küresel Markaya") */}
-      <DofFounderShowcase />
+      <div style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 720px' }}>
+        <DofFounderShowcase />
+      </div>
 
       <SectionBridge />
 
       {/* Live TradingView BIST:DOFRB Terminal & Verified IPO / KAP Strip */}
-      <DofStockSection />
+      <div style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 720px' }}>
+        <DofStockSection />
+      </div>
 
       <SectionBridge />
 
       {/* Global Collaborations, IAAPA, Neo Planet & DOF TECH */}
-      <section className="surface-navy py-16 sm:py-24">
+      <section
+        style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 420px' }}
+        className="surface-navy py-16 sm:py-24"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-8">
           <StaggerGrid className="grid gap-6 md:grid-cols-3">
             <StaggerItem>

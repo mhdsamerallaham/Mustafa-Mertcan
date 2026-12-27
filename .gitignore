@@ -5,4 +5,4 @@ dist/
 raw_assets/
 __pycache__/
 *.pyc
-media/
+/media/

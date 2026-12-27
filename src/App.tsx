@@ -1,48 +1,63 @@
-import { useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ScreenModal } from './components/ScreenModal';
 import { ScrollProgressBar } from './components/MotionPrimitives';
 import { CustomCursor } from './components/CustomCursor';
 import { HomePage } from './pages/HomePage';
-import { DofRoboticsPage } from './pages/DofRoboticsPage';
-import { MediaPage } from './pages/MediaPage';
-import { StoryPage } from './pages/StoryPage';
-import { ContactPage } from './pages/ContactPage';
 import { usePortfolioStore } from './store/usePortfolioStore';
 import { fetchVisitsSummary, recordPageVisit } from './lib/api';
+
+const DofRoboticsPage = lazy(() =>
+  import('./pages/DofRoboticsPage').then((m) => ({ default: m.DofRoboticsPage })),
+);
+const MediaPage = lazy(() =>
+  import('./pages/MediaPage').then((m) => ({ default: m.MediaPage })),
+);
+const StoryPage = lazy(() =>
+  import('./pages/StoryPage').then((m) => ({ default: m.StoryPage })),
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
 
 function ScrollToTopOnRoute() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    const id = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    });
+    return () => cancelAnimationFrame(id);
   }, [pathname]);
   return null;
 }
 
 /**
- * Silky executive page transition wrapper with subtle vertical glide & blur-to-sharp reveal.
+ * Non-blocking enter-only page reveal (avoids AnimatePresence mode="wait" synchronous exit/re-layout INP spikes).
  */
 function PageTransition({ children }: { children: ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
     >
       {children}
     </motion.div>
   );
 }
 
+function RouteFallback() {
+  return <div className="min-h-[100svh] bg-[#020818]" aria-busy="true" />;
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
 
   return (
-    <AnimatePresence mode="wait">
+    <Suspense fallback={<RouteFallback />}>
       <Routes location={location} key={location.pathname}>
         <Route
           path="/"
@@ -85,7 +100,7 @@ function AnimatedRoutes() {
           }
         />
       </Routes>
-    </AnimatePresence>
+    </Suspense>
   );
 }
 
