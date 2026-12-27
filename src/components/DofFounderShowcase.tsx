@@ -43,7 +43,7 @@ export function DofFounderShowcase() {
             {/* ============================================================= */}
             {/* LEFT HALF: LUMINOUS ELECTRIC-COBALT STUDIO PANEL              */}
             {/* ============================================================= */}
-            <div className="relative flex min-h-[390px] flex-col justify-between overflow-hidden bg-[radial-gradient(circle_at_78%_48%,#3b82f6_0%,#1644b8_42%,#061847_82%,#030c24_100%)] p-5 text-white sm:min-h-[450px] sm:p-10 lg:min-h-[580px] lg:p-12">
+            <div className="relative flex flex-col justify-between overflow-hidden bg-[radial-gradient(circle_at_78%_48%,#3b82f6_0%,#1644b8_42%,#061847_82%,#030c24_100%)] px-5 pt-6 text-white sm:px-10 sm:pt-10 lg:min-h-[580px] lg:p-12">
               {/* Subtle organic light sweep */}
               <div
                 aria-hidden="true"
@@ -57,11 +57,11 @@ export function DofFounderShowcase() {
               </div>
 
               {/* Giant Condensed "ÜRET" Display Word + Subtitle + Pill CTA */}
-              <div className="relative z-10 my-6 max-w-[58%] sm:my-8 sm:max-w-[300px]">
-                <h2 className="font-poster text-[3.8rem] uppercase leading-[0.86] tracking-[0.02em] text-white drop-shadow-[0_12px_28px_rgba(2,8,24,0.45)] sm:text-[7.2rem] lg:text-[8rem]">
+              <div className="relative z-10 my-6 max-w-full sm:my-8 lg:max-w-[300px]">
+                <h2 className="font-poster text-[4.8rem] uppercase leading-[0.86] tracking-[0.02em] text-white drop-shadow-[0_12px_28px_rgba(2,8,24,0.45)] sm:text-[7.2rem] lg:text-[8rem]">
                   ÜRET
                 </h2>
-                <p className="mt-3 text-[11.5px] leading-relaxed text-[#dbeafe]/90 sm:mt-4 sm:text-sm">
+                <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#dbeafe]/90 sm:mt-4 sm:text-sm">
                   Yerli mühendislikten küresel markaya.
                   <br />
                   Teknolojiyi satın alan değil, üreten vizyon.
@@ -74,7 +74,7 @@ export function DofFounderShowcase() {
                       target="_blank"
                       rel="noopener noreferrer"
                       data-cursor="KEŞFET"
-                      className="group inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#040e28] shadow-[0_12px_30px_rgba(2,8,24,0.45)] transition hover:scale-[1.03] hover:bg-[#e0f2fe] active:scale-95 sm:px-5 sm:py-2.5 sm:text-[11px]"
+                      className="group inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#040e28] shadow-[0_12px_30px_rgba(2,8,24,0.45)] transition hover:scale-[1.03] hover:bg-[#e0f2fe] active:scale-95"
                     >
                       <span>DOF Robotics</span>
                       <ArrowUpRight className="h-3.5 w-3.5 text-[#1d4ed8] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -84,7 +84,7 @@ export function DofFounderShowcase() {
               </div>
 
               {/* Bottom Overlapping Product/Partner Circles + Trust Line */}
-              <div className="relative z-10 max-w-[60%] sm:max-w-none">
+              <div className="relative z-10">
                 <div className="flex items-center">
                   <div className="flex -space-x-2.5">
                     {PARTNER_AVATARS.map((src, i) => (
@@ -101,18 +101,20 @@ export function DofFounderShowcase() {
                     60+
                   </span>
                 </div>
-                <p className="mt-2 max-w-[210px] text-[10.5px] leading-snug text-[#c7dcff] sm:mt-2.5 sm:max-w-[230px] sm:text-[11px]">
+                <p className="mt-2 max-w-[240px] text-[11px] leading-snug text-[#c7dcff] sm:mt-2.5">
                   Marvel, Universal, Transformers &amp; 60+ ülkede küresel iş birlikleri.
                 </p>
               </div>
 
-              {/* Mobile Portrait Cutout (cleanly scaled right without overlapping text) */}
-              <img
-                src="/assets/mustafa-founder-cutout.png?v=4"
-                alt="Mustafa Mertcan — DOF Robotics Kurucusu"
-                loading="lazy"
-                className="pointer-events-none absolute -right-8 bottom-0 z-10 h-[250px] w-auto object-contain opacity-95 drop-shadow-[0_14px_30px_rgba(2,8,24,0.75)] sm:right-0 sm:h-[360px] lg:hidden"
-              />
+              {/* Mobile Heroic Full-Scale Portrait (large, centered, zero text overlap) */}
+              <div className="relative z-10 mt-6 flex justify-center lg:hidden">
+                <img
+                  src="/assets/mustafa-founder-cutout.png?v=4"
+                  alt="Mustafa Mertcan — DOF Robotics Kurucusu"
+                  loading="lazy"
+                  className="h-[380px] w-auto object-contain object-bottom drop-shadow-[0_18px_36px_rgba(2,8,24,0.75)] sm:h-[460px]"
+                />
+              </div>
             </div>
 
             {/* ============================================================= */}
