@@ -2,16 +2,17 @@
 
 @layer base {
   :root {
-    --bg-obsidian: #050404;
-    --fg-bone: #f2ede4;
-    --accent-prussian: #164e87;
+    --bg-navy: #020818;
+    --bg-ice: #f3f6ff;
+    --accent-cobalt: #1d4ed8;
+    --accent-electric: #2563eb;
   }
 
   html,
   body {
-    background-color: #050404;
-    color: #f2ede4;
-    font-family: 'Jost', system-ui, -apple-system, sans-serif;
+    background-color: #020818;
+    color: #eef3fb;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     overflow-x: clip;
   }
 }
@@ -20,49 +21,50 @@
   font-family: 'Bodoni Moda', Georgia, serif;
 }
 
-/* Kinetic letter-by-letter mask reveal */
-.kinetic-mask {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
+.font-poster {
+  font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
 }
 
-.kinetic-char {
-  display: inline-block;
-  transform: translateY(110%);
-  opacity: 0;
-  animation: kineticReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.hero-wordmark-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(240, 246, 255, 0.9);
 }
 
-@keyframes kineticReveal {
-  to {
-    transform: translateY(0%);
-    opacity: 1;
+@media (max-width: 640px) {
+  .hero-wordmark-outline {
+    -webkit-text-stroke: 1px rgba(240, 246, 255, 0.88);
   }
 }
 
-/* Unroll entrance for clicked curved screen panel */
-.panel-unroll {
-  animation: panelUnroll 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  transform-origin: center center;
+/* Exact Hero-matched Midnight Indigo & Deep Royal Navy surfaces (seamless top-to-bottom harmony) */
+.surface-navy {
+  background-color: #020818;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 85% 15%, rgba(16, 50, 132, 0.34) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 12% 85%, rgba(11, 36, 98, 0.28) 0%, transparent 58%);
 }
 
-@keyframes panelUnroll {
-  0% {
-    opacity: 0;
-    transform: perspective(1100px) rotateY(-14deg) scaleX(0.86) translateY(24px);
+.surface-cobalt {
+  background-color: #040d24;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 50% 45%, rgba(18, 57, 150, 0.42) 0%, rgba(6, 24, 71, 0.3) 48%, transparent 78%);
+}
+
+@keyframes softFloat {
+  0%, 100% {
+    transform: translateY(0px);
   }
-  100% {
-    opacity: 1;
-    transform: perspective(1100px) rotateY(0deg) scaleX(1) translateY(0);
+  50% {
+    transform: translateY(-6px);
   }
+}
+
+.animate-soft-float {
+  animation: softFloat 5.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kinetic-char,
-  .panel-unroll {
+  .animate-soft-float {
     animation: none !important;
-    transform: none !important;
-    opacity: 1 !important;
   }
 }

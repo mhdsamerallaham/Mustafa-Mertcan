@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import Lenis from 'lenis';
+import { AnimatePresence, motion } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ScreenModal } from './components/ScreenModal';
-import { Preloader } from './components/Preloader';
+import { ScrollProgressBar } from './components/MotionPrimitives';
+import { CustomCursor } from './components/CustomCursor';
 import { HomePage } from './pages/HomePage';
 import { DofRoboticsPage } from './pages/DofRoboticsPage';
 import { MediaPage } from './pages/MediaPage';
@@ -21,69 +22,90 @@ function ScrollToTopOnRoute() {
   return null;
 }
 
+/**
+ * Silky executive page transition wrapper with subtle vertical glide & blur-to-sharp reveal.
+ */
+function PageTransition({ children }: { children: ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function AnimatedRoutes() {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route
+          path="/"
+          element={
+            <PageTransition>
+              <HomePage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/dof-robotics"
+          element={
+            <PageTransition>
+              <DofRoboticsPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/medya"
+          element={
+            <PageTransition>
+              <MediaPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/hikaye"
+          element={
+            <PageTransition>
+              <StoryPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/iletisim"
+          element={
+            <PageTransition>
+              <ContactPage />
+            </PageTransition>
+          }
+        />
+      </Routes>
+    </AnimatePresence>
+  );
+}
+
 function AppShell() {
-  const setReducedMotion = usePortfolioStore((s) => s.setReducedMotion);
-  const setIsMobile = usePortfolioStore((s) => s.setIsMobile);
-  const setScroll = usePortfolioStore((s) => s.setScroll);
   const setScreenCounts = usePortfolioStore((s) => s.setScreenCounts);
 
   useEffect(() => {
-    const mqMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mqMotion.matches);
-    const onMotionChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mqMotion.addEventListener('change', onMotionChange);
-
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-
     recordPageVisit();
     fetchVisitsSummary().then((res) => setScreenCounts(res.screenCounts));
-
-    return () => {
-      mqMotion.removeEventListener('change', onMotionChange);
-      window.removeEventListener('resize', checkMobile);
-    };
-  }, [setReducedMotion, setIsMobile, setScreenCounts]);
-
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.15,
-      smoothWheel: true,
-      touchMultiplier: 1.35,
-    });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      const velocity = lenis.velocity / 38;
-      setScroll(progress, velocity);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, [setScroll]);
+  }, [setScreenCounts]);
 
   return (
-    <div className="min-h-screen bg-[#050404] text-[#f2ede4]">
+    <div className="min-h-screen bg-[#020818] text-[#eef3fb]">
       <ScrollToTopOnRoute />
-      <Preloader />
+      <CustomCursor />
+      <ScrollProgressBar />
       <Navbar />
       <ScreenModal />
 
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/dof-robotics" element={<DofRoboticsPage />} />
-        <Route path="/medya" element={<MediaPage />} />
-        <Route path="/hikaye" element={<StoryPage />} />
-        <Route path="/iletisim" element={<ContactPage />} />
-      </Routes>
+      <AnimatedRoutes />
 
       <Footer />
     </div>
